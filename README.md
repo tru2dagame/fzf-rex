@@ -5,6 +5,12 @@ The command preserves tmux popup priority and streams candidates and results
 between the calling shell and fzf. It is a standalone Go binary with no
 interpreter or third-party Go packages.
 
+[![fzf-rex opening a native Rex popup with file previews and pipeline input](docs/assets/fzf-rex-demo.gif)](docs/assets/fzf-rex-demo.mp4)
+
+[Watch the demo (MP4)](docs/assets/fzf-rex-demo.mp4): search files with live
+previews, select a result, and filter a shell pipeline. Recorded in Rex with
+sample data.
+
 ## Requirements
 
 - macOS or Linux. The installed binary needs no Go toolchain or language runtime.
