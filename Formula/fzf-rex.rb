@@ -24,11 +24,13 @@ class FzfRex < Formula
 
   def caveats
     <<~EOS
-      To enable Zsh widgets and fzf-tab in the current shell:
-        eval "$(fzf-rex --rex-zsh)"
+      Try fzf-rex directly; no shell setup is required.
 
-      To route manual fzf calls through the wrapper:
-        alias fzf='fzf-rex --cycle'
+      Optional alias for manual fzf calls:
+        alias fzf='fzf-rex'
+
+      Optional existing Zsh widgets and fzf-tab, after their plugins load:
+        eval "$(fzf-rex --rex-zsh)"
     EOS
   end
 

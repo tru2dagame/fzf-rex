@@ -18,12 +18,9 @@ The native layout runs on the same machine and account as the invoking shell.
 Rex configuration changes, server restarts, App Remote Control, and a separate
 background service are not required.
 
-## Install with Homebrew after the first release
+## Install with Homebrew
 
-This repository also serves as its own Homebrew tap. The Formula and release
-workflow are configured in this checkout; the following commands become usable
-after the first GitHub Release is published and its Formula is on the default
-branch:
+This repository also serves as its own Homebrew tap:
 
 ```sh
 brew tap tru2dagame/fzf-rex https://github.com/tru2dagame/fzf-rex.git
@@ -45,12 +42,12 @@ After installation:
 ```sh
 fzf-rex --rex-version
 brew test tru2dagame/fzf-rex/fzf-rex
-eval "$(fzf-rex --rex-zsh)"
 ```
 
-Keep the eval line in your Zsh configuration after fzf's own integration, with
-the deferred-plugin hooks described below. The installer does not edit shell
-configuration. Updates use `brew update` followed by `brew upgrade fzf-rex`.
+Try `fzf-rex` directly before changing shell configuration. To keep using the
+`fzf` command, add the alias below. Keyboard integration is optional. The
+installer does not edit shell configuration. Updates use `brew update`
+followed by `brew upgrade fzf-rex`.
 
 If this Mac already uses the local snapshot tap below, switch its package
 source once the published release is available:
@@ -175,15 +172,8 @@ The explicit `-p` size takes precedence over `FZF_REX_SIZE`. Arguments after
 The Homebrew installation makes the command available on `PATH`. You can also
 run `./bin/fzf-rex` directly when developing without installing it.
 
-After testing it, the equivalent replacement for the existing manual alias is:
-
-```sh
-alias fzf='fzf-rex --cycle'
-```
-
-The installer does not edit shell configuration or install that alias.
-Replacing the alias covers manual `fzf` and pipelines using it. The optional
-Zsh integration below also covers official widgets, histdb, and fzf-tab.
+For manual calls, run `fzf-rex` directly or use the aliases below. No shell
+initialization command is required to try it.
 
 For a visible smoke test, run the first command in a terminal and select an item
 with Enter, or cancel with Escape. To explicitly exercise a Rex popup or pane
@@ -199,23 +189,55 @@ popup/pane modes still fall back to the original terminal if Rex context cannot
 be verified. Default auto mode keeps tmux priority and the conservative iOS
 behavior described below.
 
-## Zsh widgets and completion
+## Zsh configuration
 
-After fzf's own shell integration is loaded, enable the shared launcher:
+### Manual aliases first
+
+For manual `fzf` calls and pipelines, this is enough:
+
+```zsh
+alias fzf='fzf-rex'
+```
+
+Run it in the current terminal to try it, or put it after existing `fzf` alias
+definitions in `.zshrc`. If an old alias included options, keep them while
+changing the command name, for example `alias fzf='fzf-rex --cycle'`.
+
+If existing manual `fzf-tmux` calls only use the supported percentage popup
+option, this second alias is optional:
+
+```zsh
+alias fzf-tmux='fzf-rex'
+```
+
+This supports calls such as `fzf-tmux -p 80%`. It is not a complete replacement
+for `fzf-tmux` layout flags or cell-based sizes; keep the original command for
+those uses. Aliases apply to calls in this shell, not every subprocess.
+
+### Optional keyboard widgets and completion
+
+Aliases do not reliably reach Ctrl-R, Ctrl-T, histdb, or fzf-tab: these paths
+can disable aliases or execute a command name stored in a variable. To route
+those existing integrations too, run this after fzf and the plugins load:
 
 ```zsh
 eval "$(fzf-rex --rex-zsh)"
 ```
 
-The integration is embedded in the binary; it needs no separate files installed
-from this checkout. It preserves existing key bindings and preview options and
-routes these launch paths through `fzf-rex`:
+This optional adapter preserves manual aliases, key bindings, and `FZF_*`
+option variables. It only redirects launchers; it does not load plugins,
+install missing widgets, add automatic hooks, or take over an unrelated
+history tool's Ctrl-R binding.
 
-| Entry point | Integration |
+| Existing entry point | Adapter |
 | --- | --- |
-| Ctrl-T, official Ctrl-R, Alt-C and aliases of those widgets | Override fzf's `__fzfcmd` selector |
-| zsh-histdb-fzf Ctrl-R | Set its command variables to a shared history launcher |
-| fzf-tab | Set `fzf-command` to the shared launcher |
+| Official Ctrl-T, Ctrl-R and Alt-C widgets | fzf's `__fzfcmd` selector |
+| zsh-histdb-fzf Ctrl-R | Histdb command variables |
+| fzf-tab | Its `fzf-command` style |
+
+If a deferred plugin later replaces a launcher, run `_fzf_rex_setup` after that
+plugin loads. There is no need to change a plugin manager just to try the
+adapter in an already-loaded shell.
 
 The launcher retains tmux priority, the Mac-only auto popup check, and inline
 fallback for iOS or unknown clients. `FZF_REX_PREFER=rex` still explicitly prefers
@@ -223,18 +245,6 @@ Rex when tmux is also present. The history launcher disables fzf's own nested
 tmux option so the outer wrapper controls the layout. fzf-tab's completion,
 preview metadata, and group switching remain managed by fzf-tab itself; popup
 geometry is managed by the wrapper instead of its old cursor-anchored adapter.
-
-For a deferred plugin manager such as Zi, define these helpers before the
-plugins load, then call `_fzf_rex_setup` from the fzf and histdb plugins' `atload`
-hooks. This reapplies the selector after their definitions load. The helper
-does not rebind keys, so a custom Ctrl-R widget can remain in place. Running the
-eval line again also activates it immediately in an existing shell.
-
-If the package is removed while a shell is open, its shared launcher falls back
-to the previous tmux/plain-fzf route. In new shells, guard the eval with a
-command/capability check; if `HISTDB_FZF_COMMAND` was inherited as
-`_fzf_rex_histdb_command` but the helper could not load, unset that owned value
-before loading histdb so its normal default is used.
 
 fzf's own `--zsh`, `--bash`, and `--fish` output options are noninteractive
 passthrough calls. They print the upstream shell code without opening a layout.

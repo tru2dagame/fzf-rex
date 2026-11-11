@@ -126,7 +126,7 @@ func TestFormulaUsesActualArchitectureAssetsWithoutBuildRuntime(t *testing.T) {
 		formulaMarker, `version "0.3.0"`, `depends_on :macos`, `depends_on "fzf"`,
 		"on_arm do\n    url \"" + repository + "/releases/download/v0.3.0/" + archiveName("0.3.0", "arm64") + "\"\n    sha256 \"" + strings.Repeat("a", 64) + "\"",
 		"on_intel do\n    url \"" + repository + "/releases/download/v0.3.0/" + archiveName("0.3.0", "amd64") + "\"\n    sha256 \"" + strings.Repeat("b", 64) + "\"",
-		`bin.install "fzf-rex"`, `pkgshare.install "README.md"`, `--rex-version`, `--filter=beta`, `--rex-zsh`,
+		`bin.install "fzf-rex"`, `pkgshare.install "README.md"`, `--rex-version`, `--filter=beta`, `alias fzf='fzf-rex'`, `--rex-zsh`,
 	} {
 		if !strings.Contains(formula, required) {
 			t.Fatalf("formula missing %q", required)

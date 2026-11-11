@@ -111,12 +111,15 @@ without Homebrew's default `homebrew-` prefix. The Formula chooses Apple
 Silicon or Intel automatically and installs a prebuilt binary. Its only
 runtime package dependency is `fzf`; Go is used only for release preparation.
 
-After loading fzf's Zsh integration, enable the widgets in the current shell:
+Try the binary without changing any shell configuration:
 
-```zsh
-eval "$(fzf-rex --rex-zsh)"
+```sh
 printf '%s\n' alpha beta | FZF_REX_MODE=popup FZF_REX_DEBUG=1 fzf-rex --cycle
 ```
+
+For shell setup, follow the README's alias-first instructions. Existing
+keyboard widgets and completion can opt in with `eval "$(fzf-rex --rex-zsh)"`
+after their plugins load.
 
 For an existing snapshot installation, use the one-time migration in the
 README before installing from the release tap. Continue to verify shell
