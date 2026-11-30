@@ -2,19 +2,19 @@
 class FzfRex < Formula
   desc "Run fzf in a temporary Rex popup with ordinary fzf as fallback"
   homepage "https://github.com/tru2dagame/fzf-rex"
-  version "0.3.0"
+  version "0.4.0"
 
   depends_on :macos
   depends_on "fzf"
 
   on_arm do
-    url "https://github.com/tru2dagame/fzf-rex/releases/download/v0.3.0/fzf-rex_0.3.0_darwin_arm64.tar.gz"
-    sha256 "e5db3a2e4b38341707410cc8f89c9cd3b1c60498fa0c05a089c7a89195bbe19c"
+    url "https://github.com/tru2dagame/fzf-rex/releases/download/v0.4.0/fzf-rex_0.4.0_darwin_arm64.tar.gz"
+    sha256 "754b01c629f09bec36dca1fb791dc88ff6e7b9e15a4e396583e807b3e8920fd3"
   end
 
   on_intel do
-    url "https://github.com/tru2dagame/fzf-rex/releases/download/v0.3.0/fzf-rex_0.3.0_darwin_amd64.tar.gz"
-    sha256 "e4f5f6191cc5ffdb7ec417ef56bb411ddd924651a1b330af60cb14fc8df195ec"
+    url "https://github.com/tru2dagame/fzf-rex/releases/download/v0.4.0/fzf-rex_0.4.0_darwin_amd64.tar.gz"
+    sha256 "0a9ae9737765e33ddbe64a1c62f48a2472ab1f85736a93272c53244cfabd0a2b"
   end
 
   def install

@@ -17,6 +17,11 @@ type serverInfo struct {
 	HostID      string `json:"host_id"`
 	APIRevision int    `json:"api_revision"`
 }
+type terminalContext struct {
+	serverInfo
+	SessionID string `json:"session_id"`
+	BlockID   string `json:"block_id"`
+}
 type blockInfo struct {
 	BlockID     string `json:"block_id"`
 	WindowID    string `json:"window_id"`
@@ -74,10 +79,14 @@ func (r *rexClient) call(method string, args map[string]any, result any) error {
 	if err != nil {
 		return err
 	}
+	return r.runJSON(method, []string{"api", "call", method, "-"}, data, result)
+}
+
+func (r *rexClient) runJSON(name string, args []string, input []byte, result any) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, r.Binary, append(r.base(), "api", "call", method, "-")...)
-	cmd.Stdin = bytes.NewReader(data)
+	cmd := exec.CommandContext(ctx, r.Binary, append(r.base(), args...)...)
+	cmd.Stdin = bytes.NewReader(input)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	output, err := cmd.Output()
@@ -86,10 +95,10 @@ func (r *rexClient) call(method string, args map[string]any, result any) error {
 		if message == "" {
 			message = "request failed"
 		}
-		return fmt.Errorf("%s: %s", method, message)
+		return fmt.Errorf("%s: %s", name, message)
 	}
 	if err := json.Unmarshal(output, result); err != nil {
-		return fmt.Errorf("invalid Rex response (%s): %w", method, err)
+		return fmt.Errorf("invalid Rex response (%s): %w", name, err)
 	}
 	return nil
 }
@@ -112,7 +121,7 @@ func preflight(mode string) (*rexClient, blockInfo, error) {
 	var source blockInfo
 	endpoint, session, block := os.Getenv("REX_SERVER"), os.Getenv("REX_SESSION"), os.Getenv("REX_BLOCK")
 	fail := func(message string) (*rexClient, blockInfo, error) { return nil, source, errors.New(message) }
-	if endpoint == "" || session == "" || block == "" {
+	if endpoint == "" || block == "" {
 		return fail("no complete Rex terminal context")
 	}
 	address, err := url.Parse(endpoint)
@@ -134,7 +143,18 @@ func preflight(mode string) (*rexClient, blockInfo, error) {
 	}
 	r := &rexClient{binary, endpoint, session}
 	var status serverInfo
-	if err = r.call("server.status", nil, &status); err != nil {
+	if session == "" {
+		// Newer Rex terminals expose only the block. The CLI resolves it
+		// to its current session and reports the server status in the same reply.
+		var location terminalContext
+		if err = r.runJSON("whoami", []string{"whoami", "--json"}, nil, &location); err != nil {
+			return nil, source, err
+		}
+		if location.BlockID != block || location.SessionID == "" {
+			return fail("could not resolve the Rex terminal's session")
+		}
+		r.Session, status = location.SessionID, location.serverInfo
+	} else if err = r.call("server.status", nil, &status); err != nil {
 		return nil, source, err
 	}
 	if status.APIRevision < 11 {
